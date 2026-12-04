@@ -8,15 +8,16 @@ import { useRouter } from "next/navigation";
 // The ribbon moves only when the visitor acts: page scroll while it is on screen, the arrows, or a sideways drag.
 // The card in the centre works as a menu item: its label shows the Art section, a tap opens that section.
 // A tap on a side card only brings it to the centre.
-type Card = { title: string; href?: string; image?: string };
+// One card per Art section, in the same order as the sections on the Art page.
+// `key` is the section key in messages/*.json (art.<key>.title) for the translated label.
+type Card = { title: string; key?: string; href?: string; image?: string };
 const CARDS: Card[] = [
-  { title: "Food & Restaurants", href: "/art/#food-restaurants", image: "/home/work-01.jpg" },
-  { title: "Food & Restaurants", href: "/art/#food-restaurants", image: "/home/work-02.jpg" },
-  { title: "[Work 03]" },
-  { title: "[Work 04]" },
-  { title: "[Work 05]" },
-  { title: "[Work 06]" },
-  { title: "[Work 07]" },
+  { title: "Brand & Fashion Films", key: "brandFashionFilms", href: "/art/#brand-fashion-films", image: "/home/card-brand-fashion-films.jpg" },
+  { title: "Hybrid", key: "hybrid", href: "/art/#hybrid", image: "/home/card-hybrid.jpg" },
+  { title: "Food & Restaurants", key: "foodRestaurants", href: "/art/#food-restaurants", image: "/home/card-food-restaurants.jpg" },
+  { title: "AI Models & UGC", key: "aiModelsUgc", href: "/art/#ai-models-ugc", image: "/home/card-ai-models-ugc.jpg" },
+  { title: "Cartoons", key: "cartoonsAiPets", href: "/art/#animation", image: "/home/card-cartoons.jpg" },
+  { title: "Artworks", key: "artworks", href: "/art/#artworks", image: "/home/card-artworks.jpg" },
 ];
 const SEG = 96; // segments across one card: the curve stays perfectly smooth
 const RADIUS = 10; // rounded corners, px
@@ -95,8 +96,7 @@ function placeholder(i: number, title: string): HTMLCanvasElement {
 export default function SnakeCarousel() {
   const router = useRouter();
   const { locale, t, href } = useI18n();
-  const labelOf = (title: string) =>
-    title.startsWith("[Work ") || locale === "en" ? title : title === "Food & Restaurants" ? t("home.foodRestaurants") : title;
+  const labelOf = (c: Card) => (locale === "en" || !c.key ? c.title : t(`art.${c.key}.title`));
   const hrefOf = (path?: string) => (path ? href(path) : path);
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -385,7 +385,7 @@ export default function SnakeCarousel() {
               pointerEvents: showLabel ? "auto" : "none",
               textShadow: "0 1px 8px rgba(0,0,0,0.6)",
             }}>
-            {labelOf(centre.title)} <span aria-hidden="true">→</span>
+            {labelOf(centre)} <span aria-hidden="true">→</span>
           </a>
         )}
 
