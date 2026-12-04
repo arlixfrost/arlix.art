@@ -1,6 +1,6 @@
 "use client";
 import { phoneFullscreen } from "./fullscreen";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { Locale, TFn } from "@/lib/i18n";
 import { PlayButton } from "@/components/PlayButton";
@@ -606,17 +606,14 @@ export default function ArtSlides() {
             onLeaveBack: () => gsap.set(inner, { clearProps: "transform,opacity" }) } });
       });
 
-      // Upright phone: each section stops with its main film in the middle of the screen (heading above it,
-      // ribbon under it). The stop point is moved with scroll-margin, computed from the layout.
+      // Upright phone: each section stops with its heading at the top of the screen (no tail of the previous section above it).
+      // A section taller than the screen gets a second stop at its bottom (the marker right after it),
+      // so the text and Read more can always be reached before the next section comes in.
       const centreFilms = () => {
         scroller.querySelectorAll<HTMLElement>("[data-snap-item]").forEach((section) => {
-          if (!phoneUpright()) { section.style.scrollMarginTop = ""; return; }
-          const media = section.querySelector<HTMLElement>(".sec-grid .main-film") ?? section.querySelector<HTMLElement>(".sec-grid > :not(.sec-text)");
-          if (!media) { section.style.scrollMarginTop = ""; return; }
-          let top = 0; let el: HTMLElement | null = media;
-          while (el && el !== section) { top += el.offsetTop; el = el.offsetParent as HTMLElement | null; }
-          const m = Math.round(stableH() / 2 - (top + media.offsetHeight / 2));
-          section.style.scrollMarginTop = `${m}px`;
+          section.style.scrollMarginTop = "";
+          const end = section.nextElementSibling as HTMLElement | null;
+          if (end?.hasAttribute("data-snap-end")) end.style.display = phoneUpright() && section.offsetHeight > stableH() + 4 ? "block" : "none";
         });
       };
       centreFilms();
@@ -752,7 +749,8 @@ export default function ArtSlides() {
           const on = active === i;
           const near = Math.abs(active - i) <= 1;
           return (
-            <section key={s.id} data-snap-item data-index={i} id={s.id} className={slide}>
+            <Fragment key={s.id}>
+            <section data-snap-item data-index={i} id={s.id} className={slide}>
               <div data-snap-inner className={inner}>
                 {/* Computer: heading across the full width on top; under it 1/3 text | 2/3 media. Phone: heading above the media, description under it. */}
                 <div className={`sec-grid art-grid h-full w-full grid grid-rows-[auto_auto_1fr] content-start md:content-stretch md:grid-rows-1 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] [&>*:nth-child(2)]:order-2 md:[&>*:nth-child(2)]:order-none gap-4 md:gap-8 pl-16 sm:pl-[4.5rem] pr-4 md:pr-6 pt-20 pb-6 md:pb-8`}>
@@ -808,6 +806,9 @@ export default function ArtSlides() {
                 </div>
               </div>
             </section>
+            {/* Second stop at the bottom of a section taller than the phone screen (switched on in centreFilms) */}
+            <div data-snap-end aria-hidden="true" className="h-0 w-full snap-end snap-always" style={{ display: "none" }} />
+            </Fragment>
           );
         })}
 
