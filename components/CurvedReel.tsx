@@ -156,9 +156,13 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
       const g = geom(h); const p = pos(cur.current);
       gl.uniform1f(u.h, h); gl.uniform1f(u.A, g.A); gl.uniform1f(u.L, g.L); gl.uniform1f(u.P, g.P); gl.uniform1f(u.base, g.base); gl.uniform1f(u.fall, Math.max(W, g.base * 5) * 2.2);
       gl.uniform2f(u.view, W, H); gl.uniform1f(u.r, RADIUS);
-      const order = items.map((_, i) => i).sort((i, j) => Math.abs(offset(j, p)) - Math.abs(offset(i, p)));
-      for (const i of order) {
-        const x0 = offset(i, p) - widths[i] / 2;
+      // A short ring (few cards) is repeated round so the ribbon always fills the screen with no empty strip.
+      const { T } = dims.current; const reps = Math.max(1, Math.ceil(W / T) + 1);
+      const inst: Array<[number, number]> = [];
+      items.forEach((_, i) => { for (let k = -reps; k <= reps; k++) inst.push([i, offset(i, p) + k * T]); });
+      inst.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+      for (const [i, xc] of inst) {
+        const x0 = xc - widths[i] / 2;
         if (x0 > W || x0 + widths[i] < -W) continue;
         gl.uniform1f(u.x0, x0); gl.uniform1f(u.w, widths[i]); gl.uniform2f(u.size, widths[i], h);
         gl.bindTexture(gl.TEXTURE_2D, texs[i].tex); gl.uniform2f(u.texSize, texs[i].w, texs[i].h);
@@ -181,8 +185,9 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
   const cardAt = (px: number, py: number) => {
     const { h, widths, centres } = dims.current; const g = geom(h); const p = pos(cur.current);
     let best = -1, bs = -Infinity;
-    for (let i = 0; i < n; i++) {
-      const x0 = offset(i, p) - widths[i] / 2;
+    const { T, W } = dims.current; const reps = Math.max(1, Math.ceil(W / T) + 1);
+    for (let i = 0; i < n; i++) for (let r = -reps; r <= reps; r++) {
+      const x0 = offset(i, p) + r * T - widths[i] / 2;
       for (let k = 0; k < 32; k++) {
         const xa = x0 + (k / 32) * widths[i], xb = x0 + ((k + 1) / 32) * widths[i];
         const fall = Math.max(dims.current.W, g.base * 5) * 2.2; const z = (x: number) => g.A * Math.sin(x / g.L) - (x * x) / fall;
@@ -212,9 +217,24 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
     if (i === mod(Math.round(cur.current))) onOpen(i); else goItem(i);
   };
 
+  // Mac trackpad: a two-finger swipe left or right moves the ribbon (and never sends the browser back a page).
+  useEffect(() => {
+    const s = stage.current; if (!s) return;
+    let settle: number | undefined;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      target.current += e.deltaX / (dims.current.h * 0.62);
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => { target.current = Math.round(target.current); }, 160);
+    };
+    s.addEventListener("wheel", onWheel, { passive: false });
+    return () => { s.removeEventListener("wheel", onWheel); window.clearTimeout(settle); };
+  }, []);
+
   const arrow = "absolute top-1/2 -translate-y-1/2 z-30 h-9 w-9 flex items-center justify-center bg-black/50 border border-[rgba(242,237,230,0.6)] text-[#F2EDE6] text-sm hover:text-[#C9A962] hover:border-[#C9A962] disabled:opacity-0 disabled:pointer-events-none transition";
   return (
-    <div ref={stage} className={`relative w-full overflow-hidden select-none ${className}`} style={{ height: heightCss }}>
+    <div ref={stage} className={`relative w-full overflow-hidden select-none ${className}`} style={{ height: heightCss, overscrollBehaviorX: "none" }}>
       {webgl ? (
         <canvas ref={canvas} aria-label={locale === "en" ? "Works" : t("common.works")} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}
           className="absolute inset-0 h-full w-full" style={{ touchAction: "pan-y", cursor: "pointer" }} />
