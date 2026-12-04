@@ -192,7 +192,10 @@ html { scroll-behavior: smooth; }
 }
 @media (min-width: 768px) and (min-height: 501px) {
   /* sections with a ribbon: the 16px of air added on top is taken from the bottom, so the ribbon keeps its height */
-  .art-theme .art-grid:has(.main-reel) { padding-bottom: 16px !important; }
+  .art-theme .art-grid:has(.main-reel) { padding-bottom: 64px !important; }
+  /* the big film shrinks a little (same proportions) when the screen is short, so film + ribbon end 64px above the
+     bottom of the window and nothing hides under the Dock; the ribbon is exactly as wide as the film */
+  .art-theme .main-reel { max-width: calc((100svh - 96px - 64px - 12px - 200px) * 16 / 9); width: 100%; }
 }
 /* Phone turned sideways: the Contact section grows with its content, so the footer sits below the Contact button with air, never on it */
 @media (orientation: landscape) and (max-height: 500px) {

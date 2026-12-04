@@ -78,6 +78,8 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
   const mid = (items.length - 1) / 2; void start; // always start centred on the film's middle line
   const [active, setActive] = useState(Math.round(mid)); // the card nearest the middle (the play button opens it)
   const [stepAt, setStep] = useState(Math.round(mid)); // where the ribbon stands, for the arrows
+  const [allFit, setAllFit] = useState(false);
+  const allFitRef = useRef(false);
   const [playOn, setPlayOn] = useState(true); // the play button shows only when a card is under the middle
   const [fb, setFb] = useState(0);
   const target = useRef(mid);
@@ -99,6 +101,10 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
     widths.forEach((w, i) => { if (i > 0) x += widths[i - 1] / 2 + g.gap + w / 2; centres.push(x); });
     const T = widths.reduce((a, w) => a + w, 0) + g.gap * widths.length;
     dims.current = { W, H, h, widths, centres, T, fall };
+    // every card already on screen: no arrows needed
+    const span = centres.length ? centres[centres.length - 1] + widths[widths.length - 1] / 2 - (centres[0] - widths[0] / 2) : 0;
+    allFitRef.current = span <= W - 8; setAllFit(allFitRef.current);
+    if (allFitRef.current) target.current = (centres.length - 1) / 2; // stays centred on the film's middle line
     dirty.current = true;
   }, [items]);
 
@@ -223,11 +229,11 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
     const d = drag.current; if (!d || d.id !== e.pointerId) return;
     const dx = e.clientX - d.x;
     if (!d.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - d.y)) { d.moved = true; try { (e.target as Element).setPointerCapture(e.pointerId); } catch {} }
-    if (d.moved) { const step = dims.current.h * 0.62; target.current = Math.max(-0.3, Math.min(n - 0.7, d.start - dx / step)); }
+    if (d.moved && !allFitRef.current) { const step = dims.current.h * 0.62; target.current = Math.max(-0.3, Math.min(n - 0.7, d.start - dx / step)); }
   };
   const onUp = (e: React.PointerEvent) => {
     const d = drag.current; drag.current = null; if (!d || d.id !== e.pointerId) return;
-    if (d.moved) { go(Math.round(target.current)); return; }
+    if (d.moved) { if (!allFitRef.current) go(Math.round(target.current)); return; }
     const p = local(e); const i = webgl ? cardAt(p.x, p.y) : mod(Math.round(cur.current));
     if (i < 0) return;
     onOpen(i);
@@ -240,6 +246,7 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
+      if (allFitRef.current) return;
       target.current = Math.max(-0.3, Math.min(n - 0.7, target.current + e.deltaX / (dims.current.h * 0.62)));
       window.clearTimeout(settle);
       settle = window.setTimeout(() => { target.current = clampC(Math.round(target.current)); }, 160);
@@ -266,8 +273,8 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
       )}
       <button onClick={() => onOpen(mod(active))} hidden={!playOn} aria-label={locale === "en" ? `Play ${items[mod(active)]?.title ?? ""}` : t("common.playTitle", { title: items[mod(active)]?.title ?? "" })} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 h-11 w-11 rounded-full bg-black/55 border border-white/30 text-[#F2EDE6] text-xs flex items-center justify-center backdrop-blur-sm hover:border-[#C9A962] hover:text-[#C9A962] transition-colors">▶</button>
       {n > 1 && <>
-        <button onClick={() => go(stepAt - 1)} disabled={stepAt <= 0} aria-label={locale === "en" ? "Previous" : t("common.previous")} className={`${arrow} left-1`}>←</button>
-        <button onClick={() => go(stepAt + 1)} disabled={stepAt >= n - 1} aria-label={locale === "en" ? "Next" : t("common.next")} className={`${arrow} right-1`}>→</button>
+        <button onClick={() => go(stepAt - 1)} disabled={allFit || stepAt <= 0} aria-label={locale === "en" ? "Previous" : t("common.previous")} className={`${arrow} left-1`}>←</button>
+        <button onClick={() => go(stepAt + 1)} disabled={allFit || stepAt >= n - 1} aria-label={locale === "en" ? "Next" : t("common.next")} className={`${arrow} right-1`}>→</button>
       </>}
     </div>
   );

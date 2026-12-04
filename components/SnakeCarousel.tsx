@@ -118,6 +118,7 @@ export default function SnakeCarousel() {
   const [size, setSize] = useState({ w: 900, h: 560, vw: 1200, tight: false });
   const [active, setActive] = useState(0);
   const [hover, setHover] = useState(false);
+  const labelRef = useRef<HTMLAnchorElement>(null);
   const [canHover, setCanHover] = useState(true);
   const [webgl, setWebgl] = useState(true);
   const [fallbackPos, setFallbackPos] = useState(0);
@@ -261,6 +262,15 @@ export default function SnakeCarousel() {
       gl.uniform2f(u.view, W, H); gl.uniform2f(u.size, cw, ch); gl.uniform1f(u.r, RADIUS);
       // Far cards first, so nearer ones sit on top where they overlap.
       const step = cw + g.gap; const cam = camAt(cur.current, n, step, edgeE(cw, W));
+      // the section label rides on its own card (bottom left corner) wherever that card is on screen
+      const lab = labelRef.current;
+      if (lab) {
+        const pad = Math.max(14, cw * 0.045);
+        const xs = a * step - cam - cw / 2 + pad;
+        const sc = g.P / (g.P - g.z(xs));
+        const yb = ch / 2 - Math.max(30, ch * 0.12);
+        lab.style.left = `calc(50% + ${xs}px)`; lab.style.top = `calc(50% + ${yb * sc}px)`;
+      }
       const order = CARDS.map((_, i) => i).sort((i, j) => Math.abs(j * step - cam) - Math.abs(i * step - cam));
       for (const i of order) {
         const x0 = i * step - cam - cw / 2;
@@ -404,7 +414,7 @@ export default function SnakeCarousel() {
 
         {/* Label on the centre card: always visible on phones, on hover with a mouse. */}
         {centre?.href && (
-          <a href={hrefOf(centre.href)} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)} onClick={(e) => { e.preventDefault(); router.push(hrefOf(centre.href)!); }}
+          <a ref={labelRef} href={hrefOf(centre.href)} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)} onClick={(e) => { e.preventDefault(); router.push(hrefOf(centre.href)!); }}
             className="absolute z-10 font-body uppercase tracking-[0.2em] text-[#F2EDE6] transition-opacity duration-300 whitespace-nowrap bg-[rgba(11,11,12,0.55)] backdrop-blur-sm px-2.5 py-1.5 rounded-[4px]"
             style={{
               // Placed on the curved card itself: the point is projected the same way the card is drawn.
@@ -416,7 +426,8 @@ export default function SnakeCarousel() {
                 const xs = cx - size.w / 2 + pad;
                 const sc = g.P / (g.P - g.z(xs));
                 const yb = size.h / 2 - Math.max(30, size.h * 0.12);
-                return { left: `calc(50% + ${xs}px)`, top: `calc(50% + ${yb * sc}px)`, fontSize: Math.max(11, size.w * 0.018) * sc };
+                // first position; after that the drawing loop keeps it on its card
+                return webgl ? { fontSize: Math.max(11, size.w * 0.018) * sc } : { left: `calc(50% + ${xs}px)`, top: `calc(50% + ${yb * sc}px)`, fontSize: Math.max(11, size.w * 0.018) * sc };
               })(),
               opacity: showLabel ? 1 : 0,
               pointerEvents: showLabel ? "auto" : "none",
