@@ -281,8 +281,45 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
     pausedByPlayer.current.clear();
   }, [open]);
   const [loading, setLoading] = useState(false);
+  // Phones: every work opens in the phone's own full screen player (no Safari bars, its own seek bar at the bottom),
+  // always from the beginning. The section's main film goes full screen as the same video that plays on the page;
+  // a ribbon work plays in a hidden video without playsinline, which iPhone always shows in its own full screen player.
+  const nat = useRef<HTMLVideoElement>(null);
+  const natPaused = useRef<Set<HTMLVideoElement>>(new Set());
+  const resumePage = () => { natPaused.current.forEach((x) => { x.muted = true; x.play().catch(() => {}); }); natPaused.current.clear(); };
+  const pausePage = (keep: HTMLVideoElement) => document.querySelectorAll("video").forEach((x) => { if (x !== keep && !x.paused) { x.pause(); natPaused.current.add(x); } });
+  const openNative = (i: number): boolean => {
+    if (!isPhone()) return false;
+    if (lead && i === 0) {
+      const vid = leadBox?.current?.querySelector<HTMLVideoElement>(".main-film video") ?? null;
+      if (!vid || !vid.currentSrc) return false;
+      pausePage(vid);
+      const done = () => { vid.muted = true; resumePage(); vid.play().catch(() => {}); vid.removeEventListener("webkitendfullscreen", done); };
+      vid.addEventListener("webkitendfullscreen", done);
+      if (phoneFullscreen(vid)) return true;
+      vid.removeEventListener("webkitendfullscreen", done); resumePage(); return false;
+    }
+    const el = nat.current; if (!el) return false;
+    pausePage(el);
+    el.src = pickSrc(items[i].src, true);
+    el.muted = false; soloAudio(el);
+    // iPhone: play() on a video without playsinline opens the phone's own full screen player by itself.
+    el.play().catch(() => { el.muted = true; el.play().catch(() => {}); });
+    const anyEl = el as HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+    if (typeof anyEl.webkitEnterFullscreen !== "function" && typeof el.requestFullscreen === "function") el.requestFullscreen().catch(() => {});
+    return true;
+  };
+  useEffect(() => {
+    const el = nat.current; if (!el) return;
+    const end = () => { el.pause(); el.removeAttribute("src"); el.load(); resumePage(); };
+    const onFs = () => { if (!document.fullscreenElement) end(); };
+    el.addEventListener("webkitendfullscreen", end);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => { el.removeEventListener("webkitendfullscreen", end); document.removeEventListener("fullscreenchange", onFs); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Opens work i and starts it inside the same tap (iPhone only allows sound when play starts inside the tap).
   const go = (i: number) => {
+    if (open === null && openNative(i)) return;
     if (leadVid.current && !(lead && i === 0)) leadExit();
     if (lead && i === 0 && (leadVid.current || leadEnter())) {
       flushSync(() => { setMuted(!reelSoundOn); setOpen(0); setLeadOn(true); setLoading(false); });
@@ -341,6 +378,8 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
   return (
     <>
       <CurvedReel items={ribbon} onOpen={(i: number) => go(i + shift)} heightCss={heightCss} start={start} />
+      {/* Hidden phone player: no playsInline on purpose, so iPhone opens it in its own full screen player */}
+      <video ref={nat} preload="none" aria-hidden="true" tabIndex={-1} className="fixed -left-[9999px] top-0 h-px w-px opacity-0 pointer-events-none" />
       {v && typeof document !== "undefined" && createPortal(
         <div role="dialog" aria-modal="true" aria-label={v.title} onClick={() => { if (!leadOn) setOpen(null); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} style={{ touchAction: "none" }} className={`fixed inset-0 z-[1000] flex items-center justify-center p-4 max-md:p-0 ${leadOn ? "bg-transparent" : "bg-black/85 max-md:bg-black backdrop-blur-sm"}`}>
           {leadOn && (<>
