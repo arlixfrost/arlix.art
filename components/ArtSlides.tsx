@@ -154,6 +154,7 @@ const EN_SECTIONS: Section[] = [
     main: { src: "/art/ai-models/keira-fashion-web.mp4", poster: "/art/ai-models/keira-fashion-mirror.jpg", title: "Keira · fashion film" },
     reel: [
       { src: "/art/ai-models/arlix-macarons-web.mp4", poster: "/art/ai-models/arlix-macarons.jpg", title: "Arlix Pâtisserie · macarons", horizontal: true },
+      { src: "/art/ai-models/pumpkin-court-web.mp4", poster: "/art/ai-models/pumpkin-court.jpg", title: "AI model · pumpkin on the court", horizontal: true },
     ],
     short: [
       ["A face that belongs", "only to your brand", "and appears nowhere else."],

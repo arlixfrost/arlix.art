@@ -10,6 +10,7 @@ const LIGHT = new Set([
   "/art/commercials/lingerie-model-web.mp4",
   "/art/social/paris-red-suit-web.mp4",
   "/art/ai-models/keira-fashion-web.mp4",
+  "/art/ai-models/pumpkin-court-web.mp4",
 ]);
 
 export function pickSrc(src: string, phone: boolean): string {
