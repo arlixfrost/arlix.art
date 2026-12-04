@@ -218,8 +218,10 @@ const EN_SECTIONS: Section[] = [
     // Taormina (final art) big on top; the ribbon below: Paris with the Pomeranian and the girl with the cat (moved back from Cartoons)
     main: { src: "/art/artworks/taormina.mp4", poster: "/art/artworks/taormina.jpg", title: "Taormina · Sicily" },
     reel: [
+      { src: "/art/artworks/pomeranian-boat.mp4", poster: "/art/artworks/pomeranian-boat.jpg", title: "Pomeranian · boat" },
       { src: "/art/social/paris-red-suit-web.mp4", poster: "/art/social/paris-red-suit.jpg", title: "Paris · red suit · Pomeranian" },
       { src: "/art/commercials/lingerie-model-web.mp4", poster: "/art/commercials/lingerie-model.jpg", title: "Lingerie · model + cat" },
+      { src: "/art/commercials/lingerie-mannequin-web.mp4", poster: "/art/commercials/lingerie-mannequin.jpg", title: "Lingerie · mannequin" },
     ],
   },
 ];

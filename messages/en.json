@@ -295,8 +295,10 @@
       "title": "Artworks",
       "menu": "Artworks",
       "workTitle": "Taormina · Sicily",
-      "reel0": "Paris · red suit · Pomeranian",
-      "reel1": "Lingerie · model + cat"
+      "reel0": "Pomeranian · boat",
+      "reel1": "Paris · red suit · Pomeranian",
+      "reel2": "Lingerie · model + cat",
+      "reel3": "Lingerie · mannequin"
     },
     "cta": {
       "kicker": "Contact",

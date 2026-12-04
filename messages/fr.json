@@ -295,8 +295,10 @@
       "title": "Artworks",
       "menu": "Artworks",
       "workTitle": "Taormine · Sicile",
-      "reel0": "Paris · costume rouge · Poméranien",
-      "reel1": "Lingerie · modèle + chat"
+      "reel0": "Poméranien · bateau",
+      "reel1": "Paris · costume rouge · Poméranien",
+      "reel2": "Lingerie · modèle + chat",
+      "reel3": "Lingerie · mannequin"
     },
     "cta": {
       "kicker": "Contact",
