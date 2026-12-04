@@ -181,10 +181,15 @@ const EN_SECTIONS: Section[] = [
     title: "Cartoons",
     menu: "Cartoons",
     work: "Animation",
-    // Amber City big on top; the ribbon below: vertical cartoons in different styles
+    // Amber City big on top; the ribbon below: vertical cartoons in different styles, shown from the first one
+    reelStart: 0,
     main: { src: "/art/amber-city/ep1-oskar.mp4", poster: "/art/amber-city/ep1-oskar.jpg", title: "Amber City · Ep 1 · Oskar" },
     reel: [
       { src: "/art/cartoons/christmas-party.mp4", poster: "/art/cartoons/christmas-party.jpg", title: "Cartoon · Christmas party" },
+      { src: "/art/cartoons/christmas-dinner.mp4", poster: "/art/cartoons/christmas-dinner.jpg", title: "Cartoon · Christmas dinner" },
+      { src: "/art/cartoons/painting-ornaments.mp4", poster: "/art/cartoons/painting-ornaments.jpg", title: "Cartoon · Painting the ornaments" },
+      { src: "/art/cartoons/decorating-the-tree.mp4", poster: "/art/cartoons/decorating-the-tree.jpg", title: "Cartoon · Decorating the tree" },
+      { src: "/art/cartoons/new-year-fireworks.mp4", poster: "/art/cartoons/new-year-fireworks.jpg", title: "Cartoon · New Year fireworks" },
     ],
     short: [
       ["A cartoon or a mascot", "created especially", "for your brand."],
