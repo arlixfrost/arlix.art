@@ -13,6 +13,7 @@ export function phoneFullscreen(el: HTMLVideoElement | null, withSound = true): 
   if (!el || !isPhone()) return false;
   const v = el as IOSVideo;
   try {
+    try { v.currentTime = 0; } catch { /* not loaded yet: it starts from the beginning anyway */ }
     if (withSound) v.muted = false;
     v.play().catch(() => {});
     if (typeof v.webkitEnterFullscreen === "function") { v.webkitEnterFullscreen(); return true; }

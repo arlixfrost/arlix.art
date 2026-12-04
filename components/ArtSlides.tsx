@@ -240,7 +240,7 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
   const kick = useRef<number | undefined>(undefined);
   const pausedByPlayer = useRef<Set<HTMLVideoElement>>(new Set());
   // The section's main film opens full screen as the SAME video that already plays on the page:
-  // nothing new is downloaded, it goes on from the same moment. Arrows then go on through the ribbon.
+  // nothing new is downloaded, and it always starts from the beginning. Arrows then go on through the ribbon.
   const [leadOn, setLeadOn] = useState(false);
   const leadVid = useRef<HTMLVideoElement | null>(null);
   const lifted = useRef<Array<[HTMLElement, string, string]>>([]);
@@ -258,6 +258,7 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
       a = a.parentElement;
     }
     film.classList.add("film-full");
+    vid.currentTime = 0;
     vid.muted = !reelSoundOn; if (reelSoundOn) soloAudio(vid);
     vid.play().catch(() => { vid.muted = true; setMuted(true); vid.play().catch(() => {}); });
     leadVid.current = vid;
@@ -343,6 +344,8 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
         <div role="dialog" aria-modal="true" aria-label={v.title} onClick={() => { if (!leadOn) setOpen(null); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} style={{ touchAction: "none" }} className={`fixed inset-0 z-[1000] flex items-center justify-center p-4 max-md:p-0 ${leadOn ? "bg-transparent" : "bg-black/85 max-md:bg-black backdrop-blur-sm"}`}>
           {leadOn && (<>
             <SoundToggle muted={muted} onClick={() => { const el = leadVid.current; if (!el) return; el.muted = !el.muted; setMuted(el.muted); reelSoundOn = !el.muted; if (!el.muted) soloAudio(el); }} className="!fixed right-3 bottom-[calc(12px+env(safe-area-inset-bottom))]" />
+            {/* Seek bar over the big film, always on screen: back to the start or to any frame */}
+            <VideoScrubber video={leadVid} always pillClassName="!fixed !right-14 !bottom-[calc(14px+env(safe-area-inset-bottom))] !h-9 !w-9" className="!fixed !inset-x-4 md:!inset-x-24 !bottom-[calc(60px+env(safe-area-inset-bottom))] !z-[1001]" />
             <button onClick={(e) => { e.stopPropagation(); setOpen(null); }} aria-label="Close" className="fixed right-3 top-[calc(12px+env(safe-area-inset-top))] z-10 h-9 w-9 rounded-full bg-black/60 text-white text-xl leading-none border border-white/20 hover:bg-black/80">×</button>
           </>)}
           <div onClick={(e) => e.stopPropagation()} className={`relative ${leadOn ? "hidden" : ""} ${v.horizontal ? "aspect-video" : "aspect-[9/16]"} bg-black border border-white/15 rounded-xl overflow-hidden shadow-2xl max-md:border-0 max-md:rounded-none max-md:shadow-none`} style={{ width: lbW }}>
@@ -357,7 +360,7 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
             )}
             {loading && <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -ml-5 -mt-5 h-10 w-10 rounded-full border-2 border-white/25 border-t-[#C9A962] animate-spin" />}
             <SoundToggle muted={muted} onClick={toggle} className="right-2 bottom-2" />
-            <VideoScrubber video={lb} pillClassName="!right-11" />
+            <VideoScrubber video={lb} pillClassName="!right-11" always />
             <button onClick={() => setOpen(null)} aria-label="Close" className="absolute right-3 top-3 h-9 w-9 rounded-full bg-black/60 text-white text-xl leading-none border border-white/20 hover:bg-black/80">×</button>
           </div>
           {/* Previous / next work without closing the player (ring: after the last comes the first) */}
@@ -459,7 +462,7 @@ export function WorkVideo({ v, className = "", aspect = "video", active = false,
           <div onClick={(e) => e.stopPropagation()} className={`relative ${box} bg-black border border-white/15 rounded-xl overflow-hidden shadow-2xl max-md:border-0 max-md:rounded-none max-md:shadow-none`} style={{ width: lbW }}>
             <video ref={lb} src={pickSrc(v.src, !!phone)} onError={fallbackToOriginal} poster={v.poster} loop playsInline autoPlay muted={muted} className="absolute inset-0 h-full w-full object-contain" />
             <SoundToggle muted={muted} onClick={toggleLb} className="right-2 bottom-2" />
-            <VideoScrubber video={lb} pillClassName="!right-11" />
+            <VideoScrubber video={lb} pillClassName="!right-11" always />
             <button onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 h-9 w-9 rounded-full bg-black/60 text-white text-xl leading-none border border-white/20 hover:bg-black/80">×</button>
           </div>
         </div>, document.body)}
@@ -738,7 +741,7 @@ export default function ArtSlides() {
             <div onClick={(e) => e.stopPropagation()} className="relative aspect-video bg-black border border-white/15 rounded-xl overflow-hidden shadow-2xl max-md:border-0 max-md:rounded-none max-md:shadow-none" style={{ width: "min(90vw, calc(90svh * 16 / 9))" }}>
               <video ref={introLb} src={pickSrc(taormina.src, isPhone())} onError={fallbackToOriginal} poster={taormina.poster} loop playsInline autoPlay muted={introMuted} className="absolute inset-0 h-full w-full object-contain" />
               <SoundToggle muted={introMuted} onClick={toggleIntroLb} className="right-2 bottom-2" />
-              <VideoScrubber video={introLb} pillClassName="!right-11" />
+              <VideoScrubber video={introLb} pillClassName="!right-11" always />
               <button onClick={() => setIntroOpen(false)} aria-label="Close" className="absolute right-3 top-3 h-9 w-9 rounded-full bg-black/60 text-white text-xl leading-none border border-white/20 hover:bg-black/80">×</button>
             </div>
           </div>, document.body)}

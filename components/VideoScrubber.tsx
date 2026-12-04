@@ -8,9 +8,10 @@ const fmt = (t: number) => {
   return `${m}:${s.toString().padStart(2, "0")}`;
 };
 
-// Pause/Play pill + a seek bar that is shown ONLY while the video is paused.
+// Pause/Play pill + a seek bar. On the small film in the page the bar shows only while the video is paused;
+// in the big player (always) it stays on screen all the time, so a viewer can go back to any frame or to the start.
 // Does not touch muted state, so muted-autoplay rules stay with the parent.
-export function VideoScrubber({ video, className = "", pillClassName = "" }: { video: RefObject<HTMLVideoElement | null>; className?: string; pillClassName?: string }) {
+export function VideoScrubber({ video, className = "", pillClassName = "", always = false }: { video: RefObject<HTMLVideoElement | null>; className?: string; pillClassName?: string; always?: boolean }) {
   const { locale, t: tt } = useI18n();
   const [paused, setPaused] = useState(true);
   const [t, setT] = useState(0);
@@ -41,8 +42,8 @@ export function VideoScrubber({ video, className = "", pillClassName = "" }: { v
     <>
       <button type="button" onClick={togglePlay} aria-label={paused ? (locale === "en" ? "Play" : tt("common.play")) : (locale === "en" ? "Pause" : tt("common.pause"))}
         className={`absolute right-20 bottom-2 z-20 h-8 w-8 rounded-full bg-black/55 border border-white/30 text-white text-[11px] leading-none flex items-center justify-center backdrop-blur-sm ${pillClassName}`}>{paused ? "▶" : "❚❚"}</button>
-      {paused && hasPlayed && d > 0 && (
-        <div onClick={stop} onPointerDown={stop} onKeyDown={stop}
+      {(always ? d > 0 : paused && hasPlayed && d > 0) && (
+        <div onClick={stop} onPointerDown={stop} onKeyDown={stop} onTouchStart={stop} onTouchMove={stop} onTouchEnd={stop}
           className={`absolute inset-x-3 bottom-14 z-10 flex items-center gap-2 rounded-full bg-black/55 border border-white/20 px-2.5 py-1.5 backdrop-blur-sm text-white text-[10px] tabular-nums ${className}`}>
           <span className="hidden sm:inline">{fmt(t)}</span>
           <input type="range" min={0} max={d} step={0.05} value={Math.min(t, d)} aria-label={locale === "en" ? "Seek" : tt("common.seek")}

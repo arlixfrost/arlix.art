@@ -19,7 +19,7 @@ export default function Showreel({ className = "", children, fade }: { className
     const upright = typeof window !== "undefined" && window.matchMedia("(max-width: 767px) and (orientation: portrait)").matches;
     const t = turned.current; const v = ref.current;
     if (upright && t && v) {
-      try { t.currentTime = v.currentTime; } catch { /* starts from the beginning */ }
+      try { t.currentTime = 0; } catch { /* starts from the beginning */ }
       if (phoneFullscreen(t)) { soloAudio(t); v.pause(); return; }
     }
     if (!phoneFullscreen(ref.current)) setOpen(true);
@@ -111,7 +111,7 @@ export default function Showreel({ className = "", children, fade }: { className
           <div onClick={(e) => e.stopPropagation()} className="relative aspect-video bg-black border border-white/15 rounded-xl overflow-hidden shadow-2xl max-md:border-0 max-md:rounded-none max-md:shadow-none" style={{ width: "min(90vw, calc(90svh * 16 / 9))" }}>
             <video ref={lb} src="/showreel-1-web.mp4" poster="/showreel-poster.jpg" loop playsInline autoPlay muted={muted} className="absolute inset-0 h-full w-full object-contain" />
             <SoundToggle muted={muted} onClick={toggleLb} className="right-2 bottom-2" />
-            <VideoScrubber video={lb} pillClassName="!right-11" />
+            <VideoScrubber video={lb} pillClassName="!right-11" always />
             <button onClick={() => setOpen(false)} aria-label={locale === "en" ? "Close" : t("common.close")} className="absolute right-3 top-3 h-9 w-9 rounded-full bg-black/60 text-white text-xl leading-none border border-white/20 hover:bg-black/80">×</button>
           </div>
         </div>, document.body)}
