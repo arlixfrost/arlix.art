@@ -236,8 +236,11 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
     if (d.moved) { if (!allFitRef.current) go(Math.round(target.current)); return; }
     const p = local(e); const i = webgl ? cardAt(p.x, p.y) : mod(Math.round(cur.current));
     if (i < 0) return;
-    onOpen(i);
+    // the work opens in the click that follows: iPhone lets a video start (and go full screen) only inside a real tap
+    tapped.current = i;
   };
+  const tapped = useRef<number | null>(null);
+  const onTap = () => { const i = tapped.current; tapped.current = null; if (i !== null) onOpen(i); };
 
   // Mac trackpad: a two-finger swipe left or right moves the ribbon (and never sends the browser back a page).
   useEffect(() => {
@@ -259,10 +262,10 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
   return (
     <div ref={stage} className={`relative w-full overflow-hidden select-none ${className}`} style={{ height: heightCss, overscrollBehaviorX: "none" }}>
       {webgl ? (
-        <canvas ref={canvas} aria-label={locale === "en" ? "Works" : t("common.works")} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}
+        <canvas ref={canvas} aria-label={locale === "en" ? "Works" : t("common.works")} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onClick={onTap} onPointerCancel={() => { drag.current = null; }}
           className="absolute inset-0 h-full w-full" style={{ touchAction: "pan-y", cursor: "pointer" }} />
       ) : (
-        <div className="absolute inset-0" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} style={{ touchAction: "pan-y" }}>
+        <div className="absolute inset-0" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onClick={onTap} style={{ touchAction: "pan-y" }}>
           {items.map((it, i) => {
             const { h, widths, centres } = dims.current; if (!widths.length) return null;
             const x = offset(i, pos(fb));

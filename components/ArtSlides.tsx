@@ -290,6 +290,8 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
   // always from the beginning. The section's main film goes full screen as the same video that plays on the page;
   // a ribbon work plays in a hidden video without playsinline, which iPhone always shows in its own full screen player.
   const nat = useRef<HTMLVideoElement>(null);
+  const [natOn, setNatOn] = useState(false);
+  const natEnd = useRef<() => void>(() => {});
   const natPaused = useRef<Set<HTMLVideoElement>>(new Set());
   const resumePage = () => { natPaused.current.forEach((x) => { x.muted = true; x.play().catch(() => {}); }); natPaused.current.clear(); };
   const pausePage = (keep: HTMLVideoElement) => document.querySelectorAll("video").forEach((x) => { if (x !== keep && !x.paused) { x.pause(); natPaused.current.add(x); } });
@@ -306,17 +308,25 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
     }
     const el = nat.current; if (!el) return false;
     pausePage(el);
+    setNatOn(true); // shown over the whole page at once, so the video is never hidden while it plays
     el.src = pickSrc(items[i].src, true);
+    el.currentTime = 0;
     el.muted = false; soloAudio(el);
-    // iPhone: play() on a video without playsinline opens the phone's own full screen player by itself.
-    el.play().catch(() => { el.muted = true; el.play().catch(() => {}); });
     const anyEl = el as HTMLVideoElement & { webkitEnterFullscreen?: () => void };
-    if (typeof anyEl.webkitEnterFullscreen !== "function" && typeof el.requestFullscreen === "function") el.requestFullscreen().catch(() => {});
+    // then ask the phone for its own full screen player (iPhone allows it once the video is playing from the tap)
+    const full = () => {
+      try {
+        if (typeof anyEl.webkitEnterFullscreen === "function") anyEl.webkitEnterFullscreen();
+        else if (typeof el.requestFullscreen === "function") el.requestFullscreen().catch(() => {});
+      } catch { /* the page-wide view stays */ }
+    };
+    el.play().then(full).catch(() => { el.muted = true; el.play().then(full).catch(() => {}); });
     return true;
   };
   useEffect(() => {
     const el = nat.current; if (!el) return;
-    const end = () => { el.pause(); el.removeAttribute("src"); el.load(); resumePage(); };
+    const end = () => { el.pause(); el.removeAttribute("src"); el.load(); resumePage(); setNatOn(false); };
+    natEnd.current = end;
     const onFs = () => { if (!document.fullscreenElement) end(); };
     el.addEventListener("webkitendfullscreen", end);
     document.addEventListener("fullscreenchange", onFs);
@@ -383,8 +393,13 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
   return (
     <>
       <CurvedReel items={ribbon} onOpen={(i: number) => go(i + shift)} heightCss={heightCss} start={start} />
-      {/* Hidden phone player: no playsInline on purpose, so iPhone opens it in its own full screen player */}
-      <video ref={nat} preload="none" aria-hidden="true" tabIndex={-1} className="fixed -left-[9999px] top-0 h-px w-px opacity-0 pointer-events-none" />
+      {/* Phone player for ribbon works: no playsInline on purpose, so iPhone opens it in its own full screen player.
+          While it plays it also covers the whole page, with a close button, in case the phone keeps it in the page. */}
+      <video ref={nat} preload="none" aria-hidden={!natOn} tabIndex={-1} controls={natOn}
+        className={natOn ? "fixed inset-0 z-[1000] h-[100dvh] w-screen bg-black object-contain" : "fixed -left-[9999px] top-0 h-px w-px opacity-0 pointer-events-none"} />
+      {natOn && (
+        <button onClick={() => natEnd.current()} aria-label="Close" className="fixed right-3 top-[calc(12px+env(safe-area-inset-top))] z-[1001] h-11 w-11 rounded-full bg-black/60 border border-white/30 text-[#F2EDE6] text-lg flex items-center justify-center">✕</button>
+      )}
       {v && typeof document !== "undefined" && createPortal(
         <div role="dialog" aria-modal="true" aria-label={v.title} onClick={() => { if (!leadOn) setOpen(null); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} style={{ touchAction: "none" }} className={`fixed inset-0 z-[1000] flex items-center justify-center p-4 max-md:p-0 ${leadOn ? "bg-transparent" : "bg-black/85 max-md:bg-black backdrop-blur-sm"}`}>
           {leadOn && (<>
