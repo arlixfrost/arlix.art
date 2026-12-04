@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { SHOW_PRICING } from "@/lib/visibility";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/LocaleProvider";
@@ -162,7 +163,7 @@ export default function Nav() {
           <img src="/arlix-logo-white.png" alt="Arlix" width={1400} height={585} className="h-9 sm:h-[46px] w-auto select-none" draggable={false} />
         </Link>
         <nav className="flex items-center gap-4 max-[419px]:gap-3 sm:gap-8 text-[15px] max-[419px]:text-[14px] sm:text-lg font-normal">
-          {linkDefs.map((l) => (
+          {linkDefs.filter((l) => SHOW_PRICING || l.href !== "/pricing").map((l) => (
             <Link key={l.href} href={href(l.href)} className={`${l.wide ? "max-sm:hidden " : ""}${path.startsWith(l.href) ? "border-b border-[#C9A962] pb-0.5" : "text-[#F2EDE6]/75 hover:text-[#C9A962]"}`}>
               {locale === "en" ? l.fallback : t(l.labelKey)}
             </Link>

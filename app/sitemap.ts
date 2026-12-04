@@ -3,7 +3,8 @@ import type { MetadataRoute } from "next";
 export const dynamic = "force-static";
 
 const BASE = "https://www.arlix.art";
-const PAGES = ["/", "/art/", "/tech/", "/pricing/", "/rights/", "/contact/", "/privacy/"];
+import { SHOW_PRICING, SHOW_PRIVACY } from "@/lib/visibility";
+const PAGES = ["/", "/art/", "/tech/", "/rights/", "/contact/", ...(SHOW_PRICING ? ["/pricing/"] : []), ...(SHOW_PRIVACY ? ["/privacy/"] : [])];
 const url = (l: string, p: string) => (l === "en" ? BASE + p : BASE + (p === "/" ? `/${l}/` : `/${l}${p}`));
 
 // Map of all pages for search engines, each with its German and Italian versions.

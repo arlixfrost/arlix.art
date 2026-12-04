@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { SHOW_PRIVACY } from "@/lib/visibility";
 import { useI18n } from "@/components/LocaleProvider";
 import ProtectedEmail, { emailAddress } from "@/components/ProtectedEmail";
 
@@ -84,7 +85,7 @@ export default function ContactForm() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     if (f.get("_honey")) return;
-    if (!agree) { setAgreeMiss(true); return; }
+    if (SHOW_PRIVACY && !agree) { setAgreeMiss(true); return; }
     setState("sending");
     const body = {
       Name: f.get("name"),
@@ -177,8 +178,8 @@ export default function ContactForm() {
         {locale === "en" ? "I would like to sign a mutual NDA before sharing the brief" : t("contact.nda")}
       </button>
 
-      {/* Required consent to the Privacy Policy, right above the button. */}
-      <div className="flex items-center gap-3 text-left text-[15px] md:text-[16px] text-[#E4DED5]">
+      {/* Required consent to the Privacy Policy, right above the button (hidden while the policy is hidden). */}
+      {SHOW_PRIVACY && <div className="flex items-center gap-3 text-left text-[15px] md:text-[16px] text-[#E4DED5]">
         <button type="button" role="checkbox" aria-checked={agree} aria-required="true" aria-label={t("privacy.agreeLink")}
           onClick={() => { setAgree((v) => !v); setAgreeMiss(false); }} className={agreeMiss ? "outline outline-1 outline-[#C9A962] outline-offset-2" : ""}>
           <Check on={agree} />
@@ -188,7 +189,7 @@ export default function ContactForm() {
           <a href={href("/privacy/")} target="_blank" rel="noopener" className="underline decoration-[#C9A962] underline-offset-4">{t("privacy.agreeLink")}</a>
           {t("privacy.agreeAfter")}
         </span>
-      </div>
+      </div>}
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mt-2">
         <button type="submit" disabled={state === "sending"} className="frame-btn disabled:opacity-60">

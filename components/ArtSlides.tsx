@@ -1,5 +1,6 @@
 "use client";
 import { phoneFullscreen } from "./fullscreen";
+import { SHOW_PRICING } from "@/lib/visibility";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/components/LocaleProvider";
 import type { Locale, TFn } from "@/lib/i18n";
@@ -766,7 +767,7 @@ export default function ArtSlides() {
             );
           })}
           {/* Pricing is its own page: the last menu label, shown next to Contact, opens it. */}
-          {active >= slides.length - 2 ? (
+          {SHOW_PRICING && active >= slides.length - 2 ? (
             <li className="flex">
               <Link href={href("/pricing")} aria-label={locale === "en" ? "Pricing" : t("art.menu.pricing")} className="relative font-body uppercase whitespace-nowrap flex flex-row-reverse leading-[1.2] rotate-180 tracking-[0.18em] text-[#8A837A] text-[13px] hover:text-[#C9A962] transition-colors duration-300">
                 <span className="block [writing-mode:vertical-rl]">{locale === "en" ? "Pricing" : t("art.menu.pricing")}</span>
@@ -866,7 +867,7 @@ export default function ArtSlides() {
               <h2 className="font-display font-normal text-3xl md:text-5xl mb-6">{locale === "en" ? "Start a project" : t("art.cta.title")}</h2>
               <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
                 <Link href={href("/contact")} className="frame-btn">{locale === "en" ? "Contact" : t("art.cta.contact")}</Link>
-                <Link href={href("/pricing")} className="frame-btn">{locale === "en" ? "Get Estimated Prices" : t("art.cta.getPrices")}</Link>
+                {SHOW_PRICING && <Link href={href("/pricing")} className="frame-btn">{locale === "en" ? "Get Estimated Prices" : t("art.cta.getPrices")}</Link>}
               </div>
             </div>
             <SiteFooter className="shrink-0 mt-8 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]" />
