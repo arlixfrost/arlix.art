@@ -80,12 +80,11 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
     const s = stage.current; if (!s) return;
     const W = s.clientWidth, H = s.clientHeight;
     const h = H * 0.86;
-    const g = geom(h);
+    const g = geom(h); if (items.length <= 4) g.gap = g.base * 0.18; // few cards: a little more air between them
     const widths = items.map((it) => (it.horizontal ? h * 16 / 9 : h * 9 / 16));
     const centres: number[] = [];
     let x = 0;
     widths.forEach((w, i) => { if (i > 0) x += widths[i - 1] / 2 + g.gap + w / 2; centres.push(x); });
-    // One full turn of the ring: the last card is followed again by the first.
     const T = widths.reduce((a, w) => a + w, 0) + g.gap * widths.length;
     dims.current = { W, H, h, widths, centres, T };
     dirty.current = true;
@@ -100,13 +99,13 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
     return () => { ro.disconnect(); io.disconnect(); };
   }, [layout]);
 
-  // Ring: positions repeat every full turn, so the ribbon never runs out on either side.
-  const at = (k: number) => { const { centres, T } = dims.current; return centres[mod(k)] + Math.floor(k / n) * T; };
-  const pos = (c: number) => { if (!dims.current.centres.length) return 0; const k = Math.floor(c); return at(k) + (at(k + 1) - at(k)) * (c - k); };
-  const offset = (i: number, p: number) => { const { centres, T } = dims.current; let d = (centres[i] - p) % T; if (d < -T / 2) d += T; if (d >= T / 2) d -= T; return d; };
-  const go = (k: number) => { target.current = k; };
-  // Bring item i to the centre by the shortest way round.
-  const goItem = (i: number) => { const a = Math.round(target.current); let d = mod(i - mod(a)); if (d > n / 2) d -= n; go(a + d); };
+  // Straight ribbon: every work appears once, from the first to the last (no ring, no repeats).
+  const clampC = (c: number) => Math.max(0, Math.min(n - 1, c));
+  const at = (k: number) => dims.current.centres[Math.max(0, Math.min(n - 1, k))];
+  const pos = (c: number) => { if (!dims.current.centres.length) return 0; const cc = clampC(c); const k = Math.floor(cc); return k >= n - 1 ? at(n - 1) : at(k) + (at(k + 1) - at(k)) * (cc - k); };
+  const offset = (i: number, p: number) => dims.current.centres[i] - p;
+  const go = (k: number) => { target.current = clampC(k); };
+  const goItem = (i: number) => go(i);
 
   useEffect(() => {
     const cv = canvas.current; if (!cv) return;
@@ -156,10 +155,7 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
       const g = geom(h); const p = pos(cur.current);
       gl.uniform1f(u.h, h); gl.uniform1f(u.A, g.A); gl.uniform1f(u.L, g.L); gl.uniform1f(u.P, g.P); gl.uniform1f(u.base, g.base); gl.uniform1f(u.fall, Math.max(W, g.base * 5) * 2.2);
       gl.uniform2f(u.view, W, H); gl.uniform1f(u.r, RADIUS);
-      // A short ring (few cards) is repeated round so the ribbon always fills the screen with no empty strip.
-      const { T } = dims.current; const reps = Math.max(1, Math.ceil(W / T) + 1);
-      const inst: Array<[number, number]> = [];
-      items.forEach((_, i) => { for (let k = -reps; k <= reps; k++) inst.push([i, offset(i, p) + k * T]); });
+      const inst: Array<[number, number]> = items.map((_, i) => [i, offset(i, p)]);
       inst.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
       for (const [i, xc] of inst) {
         const x0 = xc - widths[i] / 2;
@@ -185,9 +181,8 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
   const cardAt = (px: number, py: number) => {
     const { h, widths, centres } = dims.current; const g = geom(h); const p = pos(cur.current);
     let best = -1, bs = -Infinity;
-    const { T, W } = dims.current; const reps = Math.max(1, Math.ceil(W / T) + 1);
-    for (let i = 0; i < n; i++) for (let r = -reps; r <= reps; r++) {
-      const x0 = offset(i, p) + r * T - widths[i] / 2;
+    for (let i = 0; i < n; i++) {
+      const x0 = offset(i, p) - widths[i] / 2;
       for (let k = 0; k < 32; k++) {
         const xa = x0 + (k / 32) * widths[i], xb = x0 + ((k + 1) / 32) * widths[i];
         const fall = Math.max(dims.current.W, g.base * 5) * 2.2; const z = (x: number) => g.A * Math.sin(x / g.L) - (x * x) / fall;
@@ -207,7 +202,7 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
     const d = drag.current; if (!d || d.id !== e.pointerId) return;
     const dx = e.clientX - d.x;
     if (!d.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - d.y)) { d.moved = true; try { (e.target as Element).setPointerCapture(e.pointerId); } catch {} }
-    if (d.moved) { const step = dims.current.h * 0.62; target.current = d.start - dx / step; }
+    if (d.moved) { const step = dims.current.h * 0.62; target.current = Math.max(-0.3, Math.min(n - 0.7, d.start - dx / step)); }
   };
   const onUp = (e: React.PointerEvent) => {
     const d = drag.current; drag.current = null; if (!d || d.id !== e.pointerId) return;
@@ -224,13 +219,13 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
-      target.current += e.deltaX / (dims.current.h * 0.62);
+      target.current = Math.max(-0.3, Math.min(n - 0.7, target.current + e.deltaX / (dims.current.h * 0.62)));
       window.clearTimeout(settle);
-      settle = window.setTimeout(() => { target.current = Math.round(target.current); }, 160);
+      settle = window.setTimeout(() => { target.current = clampC(Math.round(target.current)); }, 160);
     };
     s.addEventListener("wheel", onWheel, { passive: false });
     return () => { s.removeEventListener("wheel", onWheel); window.clearTimeout(settle); };
-  }, []);
+  }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const arrow = "absolute top-1/2 -translate-y-1/2 z-30 h-9 w-9 flex items-center justify-center bg-black/50 border border-[rgba(242,237,230,0.6)] text-[#F2EDE6] text-sm hover:text-[#C9A962] hover:border-[#C9A962] disabled:opacity-0 disabled:pointer-events-none transition";
   return (
@@ -250,8 +245,8 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
       )}
       <button onClick={() => onOpen(mod(active))} aria-label={locale === "en" ? `Play ${items[mod(active)]?.title ?? ""}` : t("common.playTitle", { title: items[mod(active)]?.title ?? "" })} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 h-11 w-11 rounded-full bg-black/55 border border-white/30 text-[#F2EDE6] text-xs flex items-center justify-center backdrop-blur-sm hover:border-[#C9A962] hover:text-[#C9A962] transition-colors">▶</button>
       {n > 1 && <>
-        <button onClick={() => go(active - 1)} aria-label={locale === "en" ? "Previous" : t("common.previous")} className={`${arrow} left-1`}>←</button>
-        <button onClick={() => go(active + 1)} aria-label={locale === "en" ? "Next" : t("common.next")} className={`${arrow} right-1`}>→</button>
+        <button onClick={() => go(active - 1)} disabled={active <= 0} aria-label={locale === "en" ? "Previous" : t("common.previous")} className={`${arrow} left-1`}>←</button>
+        <button onClick={() => go(active + 1)} disabled={active >= n - 1} aria-label={locale === "en" ? "Next" : t("common.next")} className={`${arrow} right-1`}>→</button>
       </>}
     </div>
   );

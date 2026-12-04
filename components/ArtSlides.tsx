@@ -140,6 +140,7 @@ const EN_SECTIONS: Section[] = [
       { src: "/art/food/restaurant-01.mp4", poster: "/art/food/restaurant-01.jpg", title: "Arlix Catering", horizontal: true },
       { src: "/art/food/redhead-cake.mp4", poster: "/art/food/redhead-cake.jpg", title: "Redhead · cake", horizontal: true },
       { src: "/art/food/marquis-homard-lobster-vertical-web.mp4", poster: "/art/food/marquis-homard-lobster-vertical.jpg", title: "Marquis Homard · lobster" },
+      { src: "/art/food/arlix-menu-tartare.mp4", poster: "/art/food/arlix-menu-tartare.jpg", title: "Arlix · menu · tartare" },
       { src: "/art/food/rupert-01-petrus.mp4", poster: "/art/food/rupert-01-petrus.jpg", title: "Rupert · Petrus" },
       { src: "/art/food/hostess-01-best.mp4", poster: "/art/food/hostess-01-best.jpg", title: "Hostess" },
       { src: "/art/food/cupid-barman-01-best.mp4", poster: "/art/food/cupid-barman-01-best.jpg", title: "Angel · waiter" },
@@ -220,6 +221,7 @@ const EN_SECTIONS: Section[] = [
     reel: [
       { src: "/art/artworks/pomeranian-boat.mp4", poster: "/art/artworks/pomeranian-boat.jpg", title: "Pomeranian · boat" },
       { src: "/art/social/paris-red-suit-web.mp4", poster: "/art/social/paris-red-suit.jpg", title: "Paris · red suit · Pomeranian" },
+      { src: "/art/artworks/scandinavian-serenity.mp4", poster: "/art/artworks/scandinavian-serenity.jpg", title: "Scandinavian Serenity" },
       { src: "/art/commercials/lingerie-model-web.mp4", poster: "/art/commercials/lingerie-model.jpg", title: "Lingerie · model + cat" },
       { src: "/art/commercials/lingerie-mannequin-web.mp4", poster: "/art/commercials/lingerie-mannequin.jpg", title: "Lingerie · mannequin" },
     ],
