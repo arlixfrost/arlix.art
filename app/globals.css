@@ -264,10 +264,3 @@ html.art-doc .layout-footer { display: none; }
 html.tech-doc, html.tech-doc body { overflow: hidden; height: 100%; overscroll-behavior: none; }
 html.tech-doc .layout-footer { display: none; }
 
-/* Upright phone: the Art page ends with a Contact screen tall enough that Artworks above it can stop with its heading
-   at the top (otherwise the page runs out and a strip of Cartoons shows above Artworks). Phones only. */
-@media (max-width: 767px) and (orientation: portrait) {
-  .art-page section#contact[data-snap-item] { min-height: 100svh !important; }
-  .art-page section#contact [data-snap-inner] { min-height: 100svh !important; }
-  .art-page section#contact [data-snap-inner] > div { min-height: 100svh; } /* "Start a project" in the middle, footer at the bottom */
-}
