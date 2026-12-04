@@ -296,7 +296,9 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
   const resumePage = () => { natPaused.current.forEach((x) => { x.muted = true; x.play().catch(() => {}); }); natPaused.current.clear(); };
   const pausePage = (keep: HTMLVideoElement) => document.querySelectorAll("video").forEach((x) => { if (x !== keep && !x.paused) { x.pause(); natPaused.current.add(x); } });
   const openNative = (i: number): boolean => {
-    if (!isPhone()) return false;
+    // Phones now use the site's own player (with arrows, close at the top right, sound and the seek bar at the bottom),
+    // chosen by her on 2026-12-04. Set PHONE_OWN_PLAYER to true to go back to the iPhone's own full screen player.
+    if (!PHONE_OWN_PLAYER || !isPhone()) return false;
     if (lead && i === 0) {
       const vid = leadBox?.current?.querySelector<HTMLVideoElement>(".main-film video") ?? null;
       if (!vid || !vid.currentSrc) return false;
@@ -378,6 +380,9 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
   const v = open !== null ? items[open] : null;
   useEffect(() => { setCap(false); }, [open]);
   const lbW = v?.horizontal ? "min(90vw, calc(90svh * 16 / 9))" : "min(90vw, calc(90svh * 9 / 16))";
+  // On a phone (upright or turned) the player takes the whole screen; the video sits inside it without cropping.
+  const phoneLb = typeof window !== "undefined" && isPhone();
+  const phoneSide = phoneLb && window.innerWidth > window.innerHeight; // phone turned sideways: controls go under the video
   const toggle = () => { const el = lb.current; if (!el) return; el.muted = !el.muted; setMuted(el.muted); reelSoundOn = !el.muted; if (!el.muted) soloAudio(el); };
   // Swipe left = next work, swipe right = previous. The player takes the finger itself (touch-action: none),
   // so the phone never turns the swipe into its own gesture; the last finger position counts even if the touch is cancelled.
@@ -401,15 +406,15 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
         <button onClick={() => natEnd.current()} aria-label="Close" className="fixed right-3 top-[calc(12px+env(safe-area-inset-top))] z-[1001] h-11 w-11 rounded-full bg-black/60 border border-white/30 text-[#F2EDE6] text-lg flex items-center justify-center">✕</button>
       )}
       {v && typeof document !== "undefined" && createPortal(
-        <div role="dialog" aria-modal="true" aria-label={v.title} onClick={() => { if (!leadOn) setOpen(null); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} style={{ touchAction: "none" }} className={`fixed inset-0 z-[1000] flex items-center justify-center p-4 max-md:p-0 ${leadOn ? "bg-transparent" : "bg-black/85 max-md:bg-black backdrop-blur-sm"}`}>
+        <div role="dialog" aria-modal="true" aria-label={v.title} onClick={() => { if (!leadOn) setOpen(null); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} style={{ touchAction: "none" }} className={`fixed inset-0 z-[1000] flex items-center justify-center p-4 max-md:p-0 ${phoneLb ? "!p-0" : ""} ${leadOn ? "bg-transparent" : "bg-black/85 max-md:bg-black backdrop-blur-sm"}`}>
           {leadOn && (<>
             <SoundToggle muted={muted} onClick={() => { const el = leadVid.current; if (!el) return; el.muted = !el.muted; setMuted(el.muted); reelSoundOn = !el.muted; if (!el.muted) soloAudio(el); }} className="!fixed right-3 bottom-[calc(12px+env(safe-area-inset-bottom))]" />
             {/* Seek bar over the big film, always on screen: back to the start or to any frame */}
-            <VideoScrubber video={leadVid} always pillClassName="!fixed !right-14 !bottom-[calc(14px+env(safe-area-inset-bottom))] !h-9 !w-9" className="!fixed !inset-x-4 md:!inset-x-24 !bottom-[calc(60px+env(safe-area-inset-bottom))] !z-[1001]" />
+            <VideoScrubber video={leadVid} always pillClassName="!fixed !right-14 !bottom-[calc(14px+env(safe-area-inset-bottom))] !h-9 !w-9" className={phoneSide ? "!fixed !left-3 !right-28 !bottom-[calc(8px+env(safe-area-inset-bottom))] !z-[1001]" : "!fixed !inset-x-4 md:!inset-x-24 !bottom-[calc(60px+env(safe-area-inset-bottom))] !z-[1001]"} />
             <button onClick={(e) => { e.stopPropagation(); setOpen(null); }} aria-label="Close" className="fixed right-3 top-[calc(12px+env(safe-area-inset-top))] z-10 h-9 w-9 rounded-full bg-black/60 text-white text-xl leading-none border border-white/20 hover:bg-black/80">×</button>
           </>)}
-          <div onClick={(e) => e.stopPropagation()} className={`relative ${leadOn ? "hidden" : ""} ${v.horizontal ? "aspect-video" : "aspect-[9/16]"} bg-black border border-white/15 rounded-xl overflow-hidden shadow-2xl max-md:border-0 max-md:rounded-none max-md:shadow-none`} style={{ width: lbW }}>
-            <video ref={lb} src={leadOn ? undefined : pickSrc(v.src, isPhone())} onError={fallbackToOriginal} poster={v.poster} loop playsInline autoPlay={!leadOn} muted={muted} className="absolute inset-0 h-full w-full object-contain" style={{ touchAction: "none" }}
+          <div onClick={(e) => e.stopPropagation()} className={`relative ${leadOn ? "hidden" : ""} ${phoneLb ? "!border-0 !rounded-none !shadow-none" : v.horizontal ? "aspect-video" : "aspect-[9/16]"} bg-black border border-white/15 rounded-xl overflow-hidden shadow-2xl max-md:border-0 max-md:rounded-none max-md:shadow-none`} style={phoneLb ? { width: "100vw", height: "100dvh" } : { width: lbW }}>
+            <video ref={lb} src={leadOn ? undefined : pickSrc(v.src, isPhone())} onError={fallbackToOriginal} poster={v.poster} loop playsInline autoPlay={!leadOn} muted={muted} className="absolute inset-0 h-full w-full object-contain" style={phoneSide ? { touchAction: "none", height: "calc(100% - 52px)" } : { touchAction: "none" }}
               onPlaying={() => setLoading(false)} onWaiting={() => setLoading(true)}
               onTimeUpdate={(e) => { const el = e.currentTarget; if (v.caption && el.duration) setCap(el.currentTime >= el.duration / 2); }} />
             {/* Caption that floats in at the middle of the video (e.g. "AI Sommelier") */}
@@ -420,7 +425,7 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
             )}
             {loading && <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -ml-5 -mt-5 h-10 w-10 rounded-full border-2 border-white/25 border-t-[#C9A962] animate-spin" />}
             <SoundToggle muted={muted} onClick={toggle} className="right-2 bottom-2" />
-            <VideoScrubber video={lb} pillClassName="!right-11" always />
+            <VideoScrubber video={lb} pillClassName="!right-11" always className={phoneSide ? "!bottom-2 !left-3 !right-24" : ""} />
             <button onClick={() => setOpen(null)} aria-label="Close" className="absolute right-3 top-3 h-9 w-9 rounded-full bg-black/60 text-white text-xl leading-none border border-white/20 hover:bg-black/80">×</button>
           </div>
           {/* Previous / next work without closing the player (ring: after the last comes the first) */}
@@ -443,6 +448,8 @@ const EN_TAORMINA: Video = { src: "/art/artworks/taormina.mp4", poster: "/art/ar
 // - auto=true: plays muted while its section is active, pauses when the section is left.
 // - auto=false: stays paused until the user taps the play button (or opens the lightbox).
 // A round play button appears on any video that stays paused, so autoplay blocked by the phone never leaves a frozen frame.
+const PHONE_OWN_PLAYER = false; // false: phones open works in the site's player with arrows; true: the iPhone's own player
+
 export function WorkVideo({ v, className = "", aspect = "video", active = false, auto = true, near = true, thumb = false, onOpen }: { v: Video; className?: string; aspect?: "video" | "portrait"; active?: boolean; auto?: boolean; near?: boolean; thumb?: boolean; onOpen?: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   // Load the file only once its section is on screen or next to it; until then the first frame (poster) shows.

@@ -224,6 +224,10 @@ html.art-doc .layout-footer { display: none; }
 .film-full { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100svh !important; max-width: none !important; aspect-ratio: auto !important; z-index: 999 !important; background: #000 !important; border-radius: 0 !important; margin: 0 !important; }
 .film-full video { object-fit: contain !important; }
 .film-full > :not(video) { display: none !important; }
+/* Phone turned sideways: the film stops 52px above the bottom, so the seek bar and buttons sit under it, not across it */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .film-full video { height: calc(100% - 52px) !important; }
+}
 
 /* Tech, AI Consulting & Training: four framed texts in place of the film on a computer; on phones they move into Read more */
 .tech-more { display: none; }
