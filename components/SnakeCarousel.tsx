@@ -32,6 +32,25 @@ function geom(w: number) {
   return { gap, L, A, P, z };
 }
 
+// The ribbon fills the screen from edge to edge: at the start the first card sits on the left edge,
+// at the end the last card sits on the right edge, so there is never an empty strip beside the cards.
+// E: how far from the screen centre (before perspective) a card's centre is when its outer edge touches the screen edge.
+function edgeE(w: number, W: number) {
+  const g = geom(w);
+  const proj = (x: number) => (x * g.P) / (g.P - g.z(x));
+  const want = -W / 2;
+  let lo = -2.65 * w, hi = 0; // projected position grows steadily over this stretch
+  if (proj(lo) > want) return -(lo + w / 2);
+  for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (proj(m) > want) hi = m; else lo = m; }
+  return Math.max(0, -(hi + w / 2));
+}
+// Where the camera stands for ribbon position c (0 = first card, n-1 = last card), in ribbon pixels.
+function camAt(c: number, n: number, step: number, E: number) {
+  const R = (n - 1) * step;
+  if (R <= 2 * E) return R / 2;
+  return E + (c / (n - 1)) * (R - 2 * E);
+}
+
 const VS = `
 attribute vec2 a_uv;
 uniform float u_x0, u_w, u_h, u_A, u_L, u_P;
@@ -246,9 +265,10 @@ export default function SnakeCarousel() {
       gl.uniform1f(u.w, cw); gl.uniform1f(u.h, ch); gl.uniform1f(u.A, g.A); gl.uniform1f(u.L, g.L); gl.uniform1f(u.P, g.P);
       gl.uniform2f(u.view, W, H); gl.uniform2f(u.size, cw, ch); gl.uniform1f(u.r, RADIUS);
       // Far cards first, so nearer ones sit on top where they overlap.
-      const order = CARDS.map((_, i) => i).sort((i, j) => Math.abs(j - cur.current) - Math.abs(i - cur.current));
+      const step = cw + g.gap; const cam = camAt(cur.current, n, step, edgeE(cw, W));
+      const order = CARDS.map((_, i) => i).sort((i, j) => Math.abs(j * step - cam) - Math.abs(i * step - cam));
       for (const i of order) {
-        const x0 = (i - cur.current) * (cw + g.gap) - cw / 2;
+        const x0 = i * step - cam - cw / 2;
         if (x0 > W || x0 + cw < -W) continue;
         gl.uniform1f(u.x0, x0);
         gl.bindTexture(gl.TEXTURE_2D, texs[i].tex);
@@ -281,9 +301,11 @@ export default function SnakeCarousel() {
   const cardAt = (px: number, py: number) => {
     const { w, h } = sizeRef.current;
     const g = geom(w);
+    const SW = stage.current?.clientWidth ?? sizeRef.current.vw;
+    const step = w + g.gap; const cam = camAt(cur.current, n, step, edgeE(w, SW));
     let best = -1, bestScale = -Infinity;
     for (let i = 0; i < n; i++) {
-      const x0 = (i - cur.current) * (w + g.gap) - w / 2;
+      const x0 = i * step - cam - w / 2;
       for (let k = 0; k < 48; k++) {
         const xa = x0 + (k / 48) * w, xb = x0 + ((k + 1) / 48) * w;
         const sa = g.P / (g.P - g.z(xa)), sb = g.P / (g.P - g.z(xb));
@@ -338,12 +360,29 @@ export default function SnakeCarousel() {
     else go(i);
   };
 
+  // Mac trackpad: a two-finger swipe left or right moves the ribbon (and never sends the browser back a page).
+  useEffect(() => {
+    const s = stage.current; if (!s) return;
+    let settle: number | undefined;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const base = scrollPos();
+      const want = offset.current + e.deltaX / (sizeRef.current.w * 1.05);
+      offset.current = Math.max(-base - 0.3, Math.min(n - 1 - base + 0.3, want));
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => go(Math.round(target())), 160);
+    };
+    s.addEventListener("wheel", onWheel, { passive: false });
+    return () => { s.removeEventListener("wheel", onWheel); window.clearTimeout(settle); };
+  }, [n, scrollPos, go, target]);
+
   const centre = CARDS[active];
   const showLabel = !!centre?.href && (!canHover || hover);
 
   return (
-    <section ref={section} aria-label={locale === "en" ? "Selected work" : t("common.selectedWork")} className="home-carousel relative bg-[#0B0B0C] pt-2 pb-1 md:pt-16 md:pb-16" style={size.tight ? { paddingTop: Math.round(46 - (stageH - size.h) / 2), paddingBottom: Math.round(42 - (stageH - size.h) / 2) } : undefined}>
-      <div ref={stage} className="relative overflow-hidden select-none" style={{ height: stageH }}>
+    <section ref={section} aria-label={locale === "en" ? "Selected work" : t("common.selectedWork")} className="home-carousel relative bg-[#0B0B0C] pt-2 pb-1 md:pt-16 md:pb-0 md:-mb-12" style={size.tight ? { paddingTop: Math.round(46 - (stageH - size.h) / 2), paddingBottom: Math.round(42 - (stageH - size.h) / 2) } : undefined}>
+      <div ref={stage} className="relative overflow-hidden select-none" style={{ height: stageH, overscrollBehaviorX: "none" }}>
         {webgl ? (
           <canvas ref={canvas} aria-hidden="true"
             onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}
@@ -353,7 +392,8 @@ export default function SnakeCarousel() {
         ) : (
           <div className="absolute inset-0" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} style={{ touchAction: "pan-y" }}>
             {CARDS.map((c, i) => {
-              const x = (i - fallbackPos) * (size.w * 1.05);
+              const fstep = size.w * 1.05; const fE = Math.max(0, size.vw / 2 - size.w / 2);
+              const x = i * fstep - camAt(fallbackPos, n, fstep, fE);
               if (Math.abs(x) > size.vw) return null;
               return (
                 <div key={i} className="absolute left-1/2 top-1/2 overflow-hidden rounded-[10px] border border-[rgba(242,237,230,0.22)] bg-[#1c1b1a]"
@@ -376,7 +416,9 @@ export default function SnakeCarousel() {
               ...(() => {
                 const g = geom(size.w);
                 const pad = Math.max(14, size.w * 0.045);
-                const xs = -size.w / 2 + pad;
+                const step = size.w + g.gap;
+                const cx = active * step - camAt(active, n, step, edgeE(size.w, stage.current?.clientWidth ?? size.vw));
+                const xs = cx - size.w / 2 + pad;
                 const sc = g.P / (g.P - g.z(xs));
                 const yb = size.h / 2 - Math.max(30, size.h * 0.12);
                 return { left: `calc(50% + ${xs * sc}px)`, top: `calc(50% + ${yb * sc}px)`, fontSize: Math.max(11, size.w * 0.018) * sc };
