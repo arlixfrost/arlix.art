@@ -25,7 +25,8 @@ void main(){
   float wdiv = (u_P - z) / u_P;
   v_uv = a_uv;
   v_scale = 1.0 / wdiv;
-  gl_Position = vec4(x / (u_view.x * 0.5), -y / (u_view.y * 0.5), 0.0, wdiv);
+  // Cards keep their full width everywhere (never turned or squeezed); only the top and bottom edges bend.
+  gl_Position = vec4(x / (u_view.x * 0.5) * wdiv, -y / (u_view.y * 0.5), 0.0, wdiv);
 }`;
 
 const FS = `
@@ -52,12 +53,10 @@ void main(){
 }`;
 
 // How far from the middle (before perspective) a card's centre is when its outer edge touches the side of the ribbon.
-function edgeFor(w: number, W: number, h: number) {
-  const g = geom(h); const fall = Math.max(W, g.base * 5) * FLAT;
-  const proj = (x: number) => (x * g.P) / (g.P - (g.A * Math.sin(x / g.L) - (x * x) / fall));
-  let lo = -1.5 * W, hi = 0;
-  for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (proj(m) > -W / 2) hi = m; else lo = m; }
-  return Math.max(0, -(hi + w / 2));
+function edgeFor(w: number, W: number, h: number, fall: number) {
+  const g = geom(h);
+  void h; void fall; // cards keep their width, so the edge is simply half the ribbon minus half the card
+  return Math.max(0, W / 2 - w / 2);
 }
 
 // Curve shape scaled from the card height, same proportions as the home ribbon.
@@ -76,16 +75,16 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
   const n = items.length;
   const [webgl, setWebgl] = useState(true);
   // the card the ribbon opens on: the middle one, unless the section names its own first card
-  const mid = start ?? Math.floor((items.length - 1) / 2);
-  const [active, setActive] = useState(mid); // the card nearest the middle (the play button opens it)
-  const [stepAt, setStep] = useState(mid); // where the ribbon stands, for the arrows
+  const mid = (items.length - 1) / 2; void start; // always start centred on the film's middle line
+  const [active, setActive] = useState(Math.round(mid)); // the card nearest the middle (the play button opens it)
+  const [stepAt, setStep] = useState(Math.round(mid)); // where the ribbon stands, for the arrows
   const [playOn, setPlayOn] = useState(true); // the play button shows only when a card is under the middle
   const [fb, setFb] = useState(0);
   const target = useRef(mid);
   const cur = useRef(mid);
   const dirty = useRef(true);
   const visible = useRef(true);
-  const dims = useRef({ W: 0, H: 0, h: 0, widths: [] as number[], centres: [] as number[], T: 0 });
+  const dims = useRef({ W: 0, H: 0, h: 0, widths: [] as number[], centres: [] as number[], T: 0, fall: 1 });
   const mod = (k: number) => ((k % n) + n) % n;
 
   const layout = useCallback(() => {
@@ -94,17 +93,12 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
     const h = H * 0.86;
     const g = geom(h); if (items.length <= 4) g.gap = g.base * 0.18; // few cards: a little more air between them
     const widths = items.map((it) => (it.horizontal ? h * 16 / 9 : h * 9 / 16));
-    // Too few cards to fill the width: the gaps grow evenly so the ribbon reaches both edges (no holes at the sides).
-    const n0 = widths.length;
-    if (n0 > 1) {
-      const need = edgeFor(widths[0], W, h) + edgeFor(widths[n0 - 1], W, h) - (widths.reduce((a, w) => a + w, 0) - widths[0] / 2 - widths[n0 - 1] / 2);
-      if (need / (n0 - 1) > g.gap) g.gap = need / (n0 - 1);
-    }
+    const fall = Math.max(W, g.base * 5) * FLAT;
     const centres: number[] = [];
     let x = 0;
     widths.forEach((w, i) => { if (i > 0) x += widths[i - 1] / 2 + g.gap + w / 2; centres.push(x); });
     const T = widths.reduce((a, w) => a + w, 0) + g.gap * widths.length;
-    dims.current = { W, H, h, widths, centres, T };
+    dims.current = { W, H, h, widths, centres, T, fall };
     dirty.current = true;
   }, [items]);
 
@@ -120,15 +114,15 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
   // Straight ribbon: every work appears once, from the first to the last (no ring, no repeats).
   const clampC = (c: number) => Math.max(0, Math.min(n - 1, c));
   const at = (k: number) => dims.current.centres[Math.max(0, Math.min(n - 1, k))];
-  // The ribbon always fills the width under the big film: at the start the first card touches the left edge,
-  // at the end the last card touches the right edge; if all cards fit, they sit evenly in the middle. No holes.
-  const edge = (w: number) => edgeFor(w, dims.current.W, dims.current.h);
+  // The ribbon is centred on the middle line of the big film above it: 2 cards sit one each side of the line,
+  // 5 cards have the 3rd in the middle, 7 cards the 4th. Swiping or the arrows move it one card at a time.
   const pos = (c: number) => {
     const { centres, widths } = dims.current; if (!centres.length) return 0;
-    const R = centres[n - 1]; const E0 = edge(widths[0]); const E1 = edge(widths[n - 1]);
-    if (n < 2 || R <= E0 + E1) return R / 2 + (widths[n - 1] - widths[0]) / 4;
-    return E0 + (clampC(c) / (n - 1)) * (R - E1 - E0);
+    void widths; const cc = clampC(c); const k = Math.floor(cc);
+    // counted by cards: 7 cards put the 4th on the line, 8 cards put the line between the 4th and the 5th
+    return k >= n - 1 ? centres[n - 1] : centres[k] + (centres[k + 1] - centres[k]) * (cc - k);
   };
+
   const offset = (i: number, p: number) => dims.current.centres[i] - p;
   const go = (k: number) => { target.current = clampC(k); };
   const goItem = (i: number) => go(i);
@@ -180,7 +174,7 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
       gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       const { h, widths } = dims.current; if (!widths.length) return;
       const g = geom(h); const p = pos(cur.current);
-      gl.uniform1f(u.h, h); gl.uniform1f(u.A, g.A); gl.uniform1f(u.L, g.L); gl.uniform1f(u.P, g.P); gl.uniform1f(u.base, g.base); gl.uniform1f(u.fall, Math.max(W, g.base * 5) * FLAT);
+      gl.uniform1f(u.h, h); gl.uniform1f(u.A, g.A); gl.uniform1f(u.L, g.L); gl.uniform1f(u.P, g.P); gl.uniform1f(u.base, g.base); gl.uniform1f(u.fall, dims.current.fall);
       gl.uniform2f(u.view, W, H); gl.uniform1f(u.r, RADIUS);
       const inst: Array<[number, number]> = items.map((_, i) => [i, offset(i, p)]);
       inst.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
@@ -212,9 +206,9 @@ export default function CurvedReel({ items, onOpen, className = "", heightCss = 
       const x0 = offset(i, p) - widths[i] / 2;
       for (let k = 0; k < 32; k++) {
         const xa = x0 + (k / 32) * widths[i], xb = x0 + ((k + 1) / 32) * widths[i];
-        const fall = Math.max(dims.current.W, g.base * 5) * FLAT; const z = (x: number) => g.A * Math.sin(x / g.L) - (x * x) / fall;
+        const fall = dims.current.fall; const z = (x: number) => g.A * Math.sin(x / g.L) - (x * x) / fall;
         const sa = g.P / (g.P - z(xa)), sb = g.P / (g.P - z(xb));
-        if (px < Math.min(xa * sa, xb * sb) || px > Math.max(xa * sa, xb * sb)) continue;
+        if (px < xa || px > xb) continue;
         const s = (sa + sb) / 2;
         if (Math.abs(py) <= (h / 2) * s && s > bs) { best = i; bs = s; }
       }

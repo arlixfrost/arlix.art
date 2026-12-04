@@ -36,13 +36,7 @@ function geom(w: number) {
 // at the end the last card sits on the right edge, so there is never an empty strip beside the cards.
 // E: how far from the screen centre (before perspective) a card's centre is when its outer edge touches the screen edge.
 function edgeE(w: number, W: number) {
-  const g = geom(w);
-  const proj = (x: number) => (x * g.P) / (g.P - g.z(x));
-  const want = -W / 2;
-  let lo = -2.65 * w, hi = 0; // projected position grows steadily over this stretch
-  if (proj(lo) > want) return -(lo + w / 2);
-  for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (proj(m) > want) hi = m; else lo = m; }
-  return Math.max(0, -(hi + w / 2));
+  return Math.max(0, W / 2 - w / 2); // cards keep their width, so the edge is half the screen minus half a card
 }
 // Where the camera stands for ribbon position c (0 = first card, n-1 = last card), in ribbon pixels.
 function camAt(c: number, n: number, step: number, E: number) {
@@ -64,7 +58,8 @@ void main(){
   float wdiv = (u_P - z) / u_P;
   v_uv = a_uv;
   v_scale = 1.0 / wdiv;
-  gl_Position = vec4(x / (u_view.x * 0.5), -y / (u_view.y * 0.5), 0.0, wdiv);
+  // Cards keep their full width everywhere (never turned or squeezed); only the top and bottom edges bend.
+  gl_Position = vec4(x / (u_view.x * 0.5) * wdiv, -y / (u_view.y * 0.5), 0.0, wdiv);
 }`;
 
 const FS = `
@@ -309,7 +304,7 @@ export default function SnakeCarousel() {
       for (let k = 0; k < 48; k++) {
         const xa = x0 + (k / 48) * w, xb = x0 + ((k + 1) / 48) * w;
         const sa = g.P / (g.P - g.z(xa)), sb = g.P / (g.P - g.z(xb));
-        const lo = Math.min(xa * sa, xb * sb), hi = Math.max(xa * sa, xb * sb);
+        const lo = xa, hi = xb;
         if (px < lo || px > hi) continue;
         const s = (sa + sb) / 2;
         if (Math.abs(py) <= (h / 2) * s && s > bestScale) { best = i; bestScale = s; }
@@ -421,7 +416,7 @@ export default function SnakeCarousel() {
                 const xs = cx - size.w / 2 + pad;
                 const sc = g.P / (g.P - g.z(xs));
                 const yb = size.h / 2 - Math.max(30, size.h * 0.12);
-                return { left: `calc(50% + ${xs * sc}px)`, top: `calc(50% + ${yb * sc}px)`, fontSize: Math.max(11, size.w * 0.018) * sc };
+                return { left: `calc(50% + ${xs}px)`, top: `calc(50% + ${yb * sc}px)`, fontSize: Math.max(11, size.w * 0.018) * sc };
               })(),
               opacity: showLabel ? 1 : 0,
               pointerEvents: showLabel ? "auto" : "none",
