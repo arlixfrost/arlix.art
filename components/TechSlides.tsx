@@ -223,14 +223,7 @@ export default function TechSlides() {
               </li>
             );
           })}
-          {/* Phones: Rights does not fit the top menu, so it sits at the end of this side menu, next to Contact */}
-          {active >= slides.length - 2 ? (
-            <li className="flex sm:hidden">
-              <Link href={href("/rights")} className="relative font-body uppercase whitespace-nowrap flex flex-row-reverse leading-[1.25] tracking-[0.18em] transition-colors duration-300 text-[#8A837A] text-[13px] hover:text-[#C9A962]">
-                <span className="block [writing-mode:vertical-rl]">{locale === "en" ? "Rights" : t("nav.rights")}</span>
-              </Link>
-            </li>
-          ) : null}
+          {/* Rights is in the top menu on phones too, so the side menu no longer repeats it */}
         </ol>
       </nav>
 

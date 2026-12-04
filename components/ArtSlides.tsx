@@ -414,7 +414,7 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
             <button onClick={(e) => { e.stopPropagation(); setOpen(null); }} aria-label="Close" className="fixed right-3 top-[calc(12px+env(safe-area-inset-top))] z-10 h-9 w-9 rounded-full bg-black/60 text-white text-xl leading-none border border-white/20 hover:bg-black/80">×</button>
           </>)}
           <div onClick={(e) => e.stopPropagation()} className={`relative ${leadOn ? "hidden" : ""} ${phoneLb ? "!border-0 !rounded-none !shadow-none" : v.horizontal ? "aspect-video" : "aspect-[9/16]"} bg-black border border-white/15 rounded-xl overflow-hidden shadow-2xl max-md:border-0 max-md:rounded-none max-md:shadow-none`} style={phoneLb ? { width: "100vw", height: "100dvh" } : { width: lbW }}>
-            <video ref={lb} src={leadOn ? undefined : pickSrc(v.src, isPhone())} onError={fallbackToOriginal} poster={v.poster} loop playsInline autoPlay={!leadOn} muted={muted} className="absolute inset-0 h-full w-full object-contain" style={phoneSide ? { touchAction: "none", height: "calc(100% - 52px)" } : { touchAction: "none" }}
+            <video ref={lb} src={leadOn ? undefined : pickSrc(v.src, isPhone())} onError={fallbackToOriginal} poster={v.poster} loop playsInline autoPlay={!leadOn} muted={muted} className="absolute inset-0 h-full w-full object-contain" style={phoneLb ? { touchAction: "none", height: "calc(100% - 52px)" } : { touchAction: "none" }}
               onPlaying={() => setLoading(false)} onWaiting={() => setLoading(true)}
               onTimeUpdate={(e) => { const el = e.currentTarget; if (v.caption && el.duration) setCap(el.currentTime >= el.duration / 2); }} />
             {/* Caption that floats in at the middle of the video (e.g. "AI Sommelier") */}
@@ -425,7 +425,7 @@ function Reel({ items: ribbon, heightCss, lead, opener, start, leadBox }: { item
             )}
             {loading && <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -ml-5 -mt-5 h-10 w-10 rounded-full border-2 border-white/25 border-t-[#C9A962] animate-spin" />}
             <SoundToggle muted={muted} onClick={toggle} className="right-2 bottom-2" />
-            <VideoScrubber video={lb} pillClassName="!right-11" always className={phoneSide ? "!bottom-2 !left-3 !right-24" : ""} />
+            <VideoScrubber video={lb} pillClassName="!right-11" always className={phoneLb ? "!bottom-2 !left-3 !right-24" : ""} />
             <button onClick={() => setOpen(null)} aria-label="Close" className="absolute right-3 top-3 h-9 w-9 rounded-full bg-black/60 text-white text-xl leading-none border border-white/20 hover:bg-black/80">×</button>
           </div>
           {/* Previous / next work without closing the player (ring: after the last comes the first) */}

@@ -11,7 +11,7 @@ const linkDefs: { href: string; labelKey: string; fallback: string; wide?: boole
   { href: "/art", labelKey: "nav.art", fallback: "Art" },
   { href: "/tech", labelKey: "nav.tech", fallback: "Tech" },
   { href: "/pricing", labelKey: "nav.pricing", fallback: "Pricing" },
-  { href: "/rights", labelKey: "nav.rights", fallback: "Rights", wide: true },
+  { href: "/rights", labelKey: "nav.rights", fallback: "Rights" },
   { href: "/contact", labelKey: "nav.contact", fallback: "Contact" },
 ];
 

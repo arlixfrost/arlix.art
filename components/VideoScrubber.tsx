@@ -45,11 +45,11 @@ export function VideoScrubber({ video, className = "", pillClassName = "", alway
       {!noBar && (always ? d > 0 : paused && hasPlayed && d > 0) && (
         <div onClick={stop} onPointerDown={stop} onKeyDown={stop} onTouchStart={stop} onTouchMove={stop} onTouchEnd={stop}
           className={`absolute inset-x-3 bottom-14 z-10 flex items-center gap-2 rounded-full bg-black/55 border border-white/20 px-2.5 py-1.5 backdrop-blur-sm text-white text-[10px] tabular-nums ${className}`}>
-          <span className="hidden sm:inline">{fmt(t)}</span>
+          <span>{fmt(t)}</span>
           <input type="range" min={0} max={d} step={0.05} value={Math.min(t, d)} aria-label={locale === "en" ? "Seek" : tt("common.seek")}
             onChange={(e) => seek(parseFloat(e.target.value))}
             className="video-scrub min-w-0 flex-1 h-1 cursor-pointer accent-white" />
-          <span className="hidden sm:inline">{fmt(d)}</span>
+          <span>{fmt(d)}</span>
         </div>
       )}
     </>
