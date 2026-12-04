@@ -867,8 +867,11 @@ export default function ArtSlides() {
                 </div>
               </div>
             </section>
-            {/* Second stop at the bottom of a section taller than the phone screen (switched on in centreFilms) */}
-            <div data-snap-end aria-hidden="true" className="h-0 w-full snap-end snap-always" style={{ display: "none" }} />
+            {/* Second stop at the bottom of a section taller than the phone screen (switched on in centreFilms).
+                It is placed one small-screen height above the section's end and stops with its top at the top of the screen,
+                so the stop never moves when Safari's bars show or hide (a stop tied to the screen's bottom edge kept
+                jumping with the bars and made the page shake). */}
+            <div data-snap-end aria-hidden="true" className="relative h-0 w-full snap-start snap-always" style={{ display: "none", top: "-100svh" }} />
             </Fragment>
           );
         })}
