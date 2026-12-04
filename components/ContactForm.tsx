@@ -29,7 +29,7 @@ export default function ContactForm() {
             { id: "Hybrid", label: "Hybrid" },
             { id: "Food & Restaurants", label: "Food & Restaurants" },
             { id: "AI Models & UGC", label: "AI Models & UGC" },
-            { id: "Cartoons & AI Pets", label: "Cartoons & AI Pets" },
+            { id: "Cartoons", label: "Cartoons" },
           ]},
           { title: "Tech", items: [
             { id: "AI Consulting & Training", label: "AI Consulting & Training" },
@@ -46,7 +46,7 @@ export default function ContactForm() {
             { id: "Hybrid", label: t("art.hybrid.title") },
             { id: "Food & Restaurants", label: t("art.foodRestaurants.title") },
             { id: "AI Models & UGC", label: t("art.aiModelsUgc.title") },
-            { id: "Cartoons & AI Pets", label: t("art.cartoonsAiPets.title") },
+            { id: "Cartoons", label: t("art.cartoonsAiPets.title") },
           ]},
           { title: "Tech", items: [
             { id: "AI Consulting & Training", label: t("tech.consultingTraining.title") },

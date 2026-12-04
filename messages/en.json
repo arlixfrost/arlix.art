@@ -255,11 +255,14 @@
       ]
     },
     "cartoonsAiPets": {
-      "title": "Cartoons & AI Pets",
+      "title": "Cartoons",
       "menu": "Cartoons",
       "workTitle": "Amber City · Ep 1 · Oskar",
-      "reel0": "Paris · red suit · Pomeranian",
-      "reel1": "Lingerie · model + cat",
+      "reel0": "Cartoon · Christmas party",
+      "reel1": "Cartoon · Christmas dinner",
+      "reel2": "Cartoon · Painting the ornaments",
+      "reel3": "Cartoon · Decorating the tree",
+      "reel4": "Cartoon · New Year fireworks",
       "short": [
         "A cartoon or a mascot created especially for your brand.",
         "A story written with local humour and mentality, so it reaches the viewer's heart.",
@@ -296,7 +299,9 @@
     "artworks": {
       "title": "Artworks",
       "menu": "Artworks",
-      "workTitle": "Taormina · Sicily"
+      "workTitle": "Taormina · Sicily",
+      "reel0": "Paris · red suit · Pomeranian",
+      "reel1": "Lingerie · model + cat"
     },
     "cta": {
       "kicker": "Contact",

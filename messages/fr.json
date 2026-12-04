@@ -255,11 +255,14 @@
       ]
     },
     "cartoonsAiPets": {
-      "title": "Dessins animés & animaux IA",
+      "title": "Dessins animés",
       "menu": "Dessins\nanimés",
       "workTitle": "Amber City · Ep 1 · Oskar",
-      "reel0": "Paris · costume rouge · Poméranien",
-      "reel1": "Lingerie · modèle + chat",
+      "reel0": "Dessin animé · Fête de Noël",
+      "reel1": "Dessin animé · Dîner de Noël",
+      "reel2": "Dessin animé · Peindre les boules de Noël",
+      "reel3": "Dessin animé · Décorer le sapin",
+      "reel4": "Dessin animé · Feu d'artifice du Nouvel An",
       "short": [
         "Un dessin animé ou une mascotte créés spécialement pour votre marque.",
         "Une histoire écrite avec l'humour et la mentalité locale, pour toucher le cœur du public.",
@@ -296,7 +299,9 @@
     "artworks": {
       "title": "Artworks",
       "menu": "Artworks",
-      "workTitle": "Taormine · Sicile"
+      "workTitle": "Taormine · Sicile",
+      "reel0": "Paris · costume rouge · Poméranien",
+      "reel1": "Lingerie · modèle + chat"
     },
     "cta": {
       "kicker": "Contact",

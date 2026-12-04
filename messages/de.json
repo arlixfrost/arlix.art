@@ -255,11 +255,14 @@
       ]
     },
     "cartoonsAiPets": {
-      "title": "Cartoons & KI-Haustiere",
+      "title": "Cartoons",
       "menu": "Cartoons",
       "workTitle": "Amber City · Ep 1 · Oskar",
-      "reel0": "Paris · roter Anzug · Pomeranian",
-      "reel1": "Lingerie · Model und Katze",
+      "reel0": "Cartoon · Weihnachtsfeier",
+      "reel1": "Cartoon · Weihnachtsessen",
+      "reel2": "Cartoon · Christbaumkugeln bemalen",
+      "reel3": "Cartoon · Den Baum schmücken",
+      "reel4": "Cartoon · Silvesterfeuerwerk",
       "short": [
         "Ein Cartoon oder ein Maskottchen, eigens für Ihre Marke geschaffen.",
         "Eine Geschichte mit lokalem Humor und der Mentalität des Orts, die das Herz der Zuschauer erreicht.",
@@ -296,7 +299,9 @@
     "artworks": {
       "title": "Artworks",
       "menu": "Artworks",
-      "workTitle": "Taormina · Sizilien"
+      "workTitle": "Taormina · Sizilien",
+      "reel0": "Paris · roter Anzug · Pomeranian",
+      "reel1": "Lingerie · Model und Katze"
     },
     "cta": {
       "kicker": "Kontakt",
