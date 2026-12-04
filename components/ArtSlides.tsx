@@ -178,14 +178,13 @@ const EN_SECTIONS: Section[] = [
   },
   {
     id: "animation",
-    title: "Cartoons & AI Pets",
+    title: "Cartoons",
     menu: "Cartoons",
     work: "Animation",
-    // Amber City big on top; the ribbon below: the Pomeranian with the girl in the red suit and the girl with the cat (both moved from Artworks)
+    // Amber City big on top; the ribbon below: vertical cartoons in different styles
     main: { src: "/art/amber-city/ep1-oskar.mp4", poster: "/art/amber-city/ep1-oskar.jpg", title: "Amber City · Ep 1 · Oskar" },
     reel: [
-      { src: "/art/social/paris-red-suit-web.mp4", poster: "/art/social/paris-red-suit.jpg", title: "Paris · red suit · Pomeranian" },
-      { src: "/art/commercials/lingerie-model-web.mp4", poster: "/art/commercials/lingerie-model.jpg", title: "Lingerie · model + cat" },
+      { src: "/art/cartoons/christmas-party.mp4", poster: "/art/cartoons/christmas-party.jpg", title: "Cartoon · Christmas party" },
     ],
     short: [
       ["A cartoon or a mascot", "created especially", "for your brand."],
@@ -213,8 +212,12 @@ const EN_SECTIONS: Section[] = [
     title: "Artworks",
     menu: "Artworks",
     work: "Artwork",
-    // Taormina (final art) as the one film; Paris and the girl with the cat moved to Cartoons & AI Pets
-    video: { src: "/art/artworks/taormina.mp4", poster: "/art/artworks/taormina.jpg", title: "Taormina · Sicily" },
+    // Taormina (final art) big on top; the ribbon below: Paris with the Pomeranian and the girl with the cat (moved back from Cartoons)
+    main: { src: "/art/artworks/taormina.mp4", poster: "/art/artworks/taormina.jpg", title: "Taormina · Sicily" },
+    reel: [
+      { src: "/art/social/paris-red-suit-web.mp4", poster: "/art/social/paris-red-suit.jpg", title: "Paris · red suit · Pomeranian" },
+      { src: "/art/commercials/lingerie-model-web.mp4", poster: "/art/commercials/lingerie-model.jpg", title: "Lingerie · model + cat" },
+    ],
   },
 ];
 
