@@ -197,7 +197,7 @@ const EN_SECTIONS: Section[] = [
       ["A recognisable character", "that grows into a series."],
       ["Animals sell any product", "in any market.", "An AI pet does exactly", "what the scene needs,", "and no real animal", "goes through the stress", "of a shoot."],
     ],
-    more: { columns: [[0, 2], [1, 3]], chapters: [
+    more: { columns: [[0, 2], [1]], chapters: [
       { h: "Why does a brand need its own character?", ps: [
         "AI cartoons are more than the bananas and strawberries everyone is tired of. A character created for a brand is one of its [strongest assets]. A {study by Ipsos|https://www.ipsos.com/en-ph/power-you-why-distinctive-brand-assets-are-driving-force-creative-effectiveness}, one of the world's largest market research companies, covered more than 2,000 video ads and found that characters appear [six times more often] in high-performing ads. {Research by System1|https://www.smartbrief.com/original/report-brand-characters-beat-celebrities-in-super-bowl-ads}, which measures how audiences feel about ads, looked at Super Bowl commercials and found that brand characters [beat celebrities] on appeal, brand recognition and sales impact.",
       ] },
@@ -206,9 +206,6 @@ const EN_SECTIONS: Section[] = [
       ] },
       { h: "How does a character become a series?", ps: [
         "A recognisable character keeps people coming back for the [next episode]. It could be a bartender with an unusual look who tells stories about the guests, or a witty chef who fillets fish like a virtuoso and takes playful jabs at the competitors. Over time, the character becomes the [brand's own voice] on social media.",
-      ] },
-      { h: "Why AI animals?", ps: [
-        "Animals work for any brand: everyone loves fluffy pets. On a real set, though, putting animals through take after take is far from humane, and the shoot needs a trainer. Depending on the country, an [animal welfare representative] is also required on set: in the US, this adds [$1,200 a day] to your ad budget. In AI, the animal's movements, look and behaviour are [fully controlled], with no stress for any living creature.",
       ] },
     ] },
   },
